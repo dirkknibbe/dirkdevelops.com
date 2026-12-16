@@ -22,18 +22,18 @@ const posts = await getPosts();
       posts.length === 0 ? (
         <p class="post-empty">The first post is on its way.</p>
       ) : (
-        <ol class="post-list">
+        <ol class="post-list" role="list">
           {posts.map((post) => (
-            <li>
-              <a class="post-item" href={`/blog/${post.id}/`}>
-                <div class="post-meta">
-                  <time datetime={post.data.pubDate.toISOString()}>{formatDate(post.data.pubDate)}</time>
-                  <span>{readingMinutes(post.body)} min read</span>
-                  {post.data.draft && <span class="draft-badge">Draft</span>}
-                </div>
-                <h2 class="post-item-title">{post.data.title}</h2>
-                <p class="post-item-desc">{post.data.description}</p>
-              </a>
+            <li class="post-item">
+              <div class="post-meta">
+                <time datetime={post.data.pubDate.toISOString()}>{formatDate(post.data.pubDate)}</time>
+                <span>{readingMinutes(post.body)} min read</span>
+                {post.data.draft && <span class="draft-badge">Draft</span>}
+              </div>
+              <h2 class="post-item-title">
+                <a href={`/blog/${post.id}/`}>{post.data.title}</a>
+              </h2>
+              <p class="post-item-desc">{post.data.description}</p>
             </li>
           ))}
         </ol>

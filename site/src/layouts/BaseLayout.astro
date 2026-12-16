@@ -8,9 +8,11 @@ interface Props {
   description: string;
   /** Open Graph type: the home page is a website, a post is an article. */
   type?: 'website' | 'article';
+  /** Keep search engines off a page, e.g. a draft on a preview deployment. */
+  noindex?: boolean;
 }
 
-const { title, description, type = 'website' } = Astro.props;
+const { title, description, type = 'website', noindex = false } = Astro.props;
 // The one-page scroll sections (and their dot nav) exist only on the home page.
 const isHome = Astro.url.pathname === '/';
 const canonical = new URL(Astro.url.pathname, Astro.site).href;
@@ -27,6 +29,7 @@ const canonical = new URL(Astro.url.pathname, Astro.site).href;
     <meta property="og:type" content={type} />
     <meta property="og:url" content={canonical} />
     <link rel="canonical" href={canonical} />
+    {noindex && <meta name="robots" content="noindex" />}
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -38,6 +41,7 @@ const canonical = new URL(Astro.url.pathname, Astro.site).href;
   </head>
   <body>
     <Nav isHome={isHome} />
+    {/* DotNav also runs the .reveal observer, so .reveal is home-page only. */}
     {isHome && <DotNav />}
     <slot />
     <script>

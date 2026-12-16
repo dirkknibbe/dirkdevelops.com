@@ -5,8 +5,14 @@
 Adds the `/blog` index and `/blog/<slug>/` post pages that the April revamp spec planned
 (`docs/superpowers/specs/2026-04-09-portfolio-revamp-design.md`, lines 63–64 and 197), with
 a draft mode so posts can be reviewed on a Vercel preview before they go public. It ships
-no posts. Production output is unchanged except for the nav (section anchors now work from
-any page) and a canonical URL tag.
+no posts. What changes in production:
+
+- A new `/blog/` page with an empty state ("The first post is on its way."). Nothing links to it
+  until the first post is published.
+- The nav: on pages other than home, section links point to `/#section`. Links on the home page
+  itself are unchanged.
+- Head tags on every page: `og:url` becomes the page's own URL (on the home page
+  `https://dirkdevelops.com/`, with a trailing slash), plus `og:type` and a canonical link.
 
 ## Choices
 
@@ -45,9 +51,15 @@ export const showDrafts: boolean =
 ```
 
 - **Why:** a post marked `draft: true` should never reach dirkdevelops.com by accident. Drafts
-  appear only in `astro dev` and on Vercel preview deployments, which this project keeps
-  behind Vercel Authentication. Every other case, including a production build and a build
-  where `VERCEL_ENV` is missing, leaves drafts out.
+  appear only in `astro dev` and on Vercel preview deployments. This project's Deployment
+  Protection is Vercel Authentication on all deployments except custom domains, so a preview
+  URL opens only for the account owner (checked in the project settings on 2026-12-16). Every
+  other case, including a production build and a build where `VERCEL_ENV` is missing, leaves
+  drafts out.
+- A draft page also gets `<meta name="robots" content="noindex">`, in case a preview link is
+  ever shared.
+- **Caveat:** never promote a preview deployment that contains drafts to production. Publish by
+  setting `draft: false` and merging, so production builds from `main`.
 - Draft pages are not just hidden from the list: `getStaticPaths` uses the same filter, so a
   draft's HTML is never built in production.
 - Publishing a post is a one-line change: `draft: false`.
@@ -56,12 +68,18 @@ export const showDrafts: boolean =
 - **Considered:** a separate `drafts/` folder. Moving a file to publish loses its history and
   is easier to get wrong than flipping a flag.
 
-### 3. One `getPosts()` helper used everywhere
+### 3. A rest route, `[...slug].astro`
+
+The glob loader gives a post in a subfolder an id with a slash (`series/part-1`). A single
+`[slug]` param cannot hold a slash and the build would fail, so the route is `[...slug]`.
+Flat files still map to `/blog/<file-name>/`.
+
+### 4. One `getPosts()` helper used everywhere
 
 The index, the post routes and the nav all call `getPosts()`, so they cannot disagree about
 which posts exist. It also sorts newest first, since collection order is not guaranteed.
 
-### 4. Nav works from every page; Writing link appears only when there is something to read
+### 5. Nav works from every page; Writing link appears only when there is something to read
 
 ```astro
 const base = isHome ? '' : '/';
@@ -77,7 +95,7 @@ const hasPosts = (await getPosts()).length > 0;
 - The Writing link stays hidden in production until the first post is published, so merging
   this PR does not add a link to an empty page.
 
-### 5. Layout: dot nav only on the home page, per-page Open Graph data
+### 6. Layout: dot nav only on the home page, per-page Open Graph data
 
 ```astro
 const isHome = Astro.url.pathname === '/';
@@ -96,14 +114,30 @@ const canonical = new URL(Astro.url.pathname, Astro.site).href;
   in `astro.config.mjs`. Posts set `og:type` to `article`.
 - The pretext and ASCII background scripts stay on every page; both already guard on the
   elements they look for.
+- DotNav also runs the `.reveal` scroll observer, so `.reveal` only works on the home page. The
+  blog pages do not use it, and a comment in the layout says so.
 
-### 6. Styling reuses the site's tokens
+### 7. Styling reuses the site's tokens
 
 All new CSS uses the existing custom properties (`--bg`, `--surface`, `--accent`,
 `--font-serif`, `--ease-out`) and patterns (`.section-label`, `.project-tags`,
 `.contact-link`), per `.impeccable.md`: near-black zinc palette, Inter body, Playfair italic
-for emphasis, no new colors. Body text is 17px at a 680px measure for comfortable long-form
-reading. On narrow phones the nav gap tightens so six links fit.
+for emphasis, no new colors. Body text is 17px in a 600px column (680px max width minus
+padding) for comfortable long-form reading.
+
+- **Contrast:** dates and reading time use `--text-secondary` and the back link uses
+  `--accent`. `--text-muted` is only about 1.9:1 on the background, too low for text people
+  need to read.
+- **Long-form edge cases:** images scale to the column, wide tables scroll sideways, long words
+  and URLs wrap, headings clear the fixed nav when linked to, and Markdown footnotes (which
+  render as a `<section>`) are reset so they do not inherit the full-screen home-page section
+  layout.
+- **Accessible list:** each post's link sits on its title, and a stretched `::after` makes the
+  whole row clickable, so a screen reader hears the title instead of the date, time and
+  summary run together. Keyboard focus gets the same highlight as hover. The `ol` has
+  `role="list"` because Safari drops list semantics when `list-style` is none.
+- **Narrow phones:** the nav gap tightens to 14px under 480px and 10px under 360px so all
+  six links fit on a 320px screen.
 
 ## Not in this PR
 
@@ -113,6 +147,8 @@ reading. On narrow phones the nav gap tightens so six links fit.
 
 ## How to check
 
+- `src/content/blog/.gitkeep` keeps the collection folder in git, so builds do not warn that
+  it is missing. The loader only reads `*.md`.
 - Vercel preview for this branch: `/blog/` shows "The first post is on its way." and the nav
   has no Writing link (no posts yet). Home page unchanged.
 - With a draft post added on a preview: it appears with a Draft badge and banner; the same

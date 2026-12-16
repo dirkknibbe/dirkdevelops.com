@@ -540,17 +540,35 @@ section.visible .section-num {
 }
 
 .post-item {
-  display: block;
+  position: relative;
   padding: 28px 0;
   border-bottom: 1px solid var(--border);
   transition: padding-left 0.3s var(--ease-out);
 }
 
-.post-item:hover {
+/* The title link covers the whole item, so the item is one click target. */
+.post-item-title a::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+}
+
+.post-item-title a:focus-visible {
+  outline: none;
+}
+
+.post-item:has(a:focus-visible) {
+  outline: 1px solid var(--text-secondary);
+  outline-offset: 4px;
+}
+
+.post-item:hover,
+.post-item:has(a:focus-visible) {
   padding-left: 8px;
 }
 
-.post-item:hover .post-item-title {
+.post-item:hover .post-item-title,
+.post-item:has(a:focus-visible) .post-item-title {
   color: var(--text-primary);
 }
 
@@ -559,9 +577,9 @@ section.visible .section-num {
   flex-wrap: wrap;
   gap: 16px;
   font-family: var(--font-mono);
-  font-size: 11px;
+  font-size: 12px;
   letter-spacing: 1px;
-  color: var(--text-muted);
+  color: var(--text-secondary);
   margin-bottom: 10px;
 }
 
@@ -600,13 +618,13 @@ section.visible .section-num {
   display: inline-block;
   font-size: 12px;
   letter-spacing: 1px;
-  color: var(--text-muted);
+  color: var(--accent);
   margin-bottom: 40px;
   transition: color 0.3s;
 }
 
 .back-link:hover {
-  color: var(--text-secondary);
+  color: var(--text-primary);
 }
 
 .post-header {
@@ -629,10 +647,52 @@ section.visible .section-num {
   line-height: 1.8;
   font-weight: 300;
   color: var(--accent);
+  overflow-wrap: break-word;
 }
 
 .prose > * + * {
   margin-top: 1.4em;
+}
+
+.prose > :first-child {
+  margin-top: 0;
+}
+
+/* Clear the fixed nav when jumping to a heading or footnote. */
+.prose :is(h2, h3, [id]) {
+  scroll-margin-top: 96px;
+}
+
+/* Markdown footnotes render as <section>; undo the home-page section layout. */
+.prose section {
+  min-height: 0;
+  display: block;
+  padding: 0;
+  font-size: 14px;
+  color: var(--text-secondary);
+  border-top: 1px solid var(--border);
+  margin-top: 3em;
+  padding-top: 1.5em;
+}
+
+.prose img {
+  max-width: 100%;
+  height: auto;
+  border-radius: 8px;
+}
+
+.prose table {
+  display: block;
+  overflow-x: auto;
+  border-collapse: collapse;
+  font-size: 14px;
+}
+
+.prose th,
+.prose td {
+  border-bottom: 1px solid var(--border);
+  padding: 8px 12px;
+  text-align: left;
 }
 
 .prose h2 {
@@ -737,5 +797,16 @@ section.visible .section-num {
 @media (max-width: 480px) {
   .nav-links {
     gap: 14px;
+  }
+}
+
+@media (max-width: 360px) {
+  .top-nav {
+    padding: 16px 14px;
+  }
+
+  .nav-links {
+    gap: 10px;
+    letter-spacing: 0;
   }
 }

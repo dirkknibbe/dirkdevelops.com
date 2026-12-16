@@ -17,7 +17,7 @@ const { Content } = await render(post);
 const { title, description, pubDate, updatedDate, draft, tags } = post.data;
 ---
 
-<BaseLayout title={`${title} — Dirk Knibbe`} description={description} type="article">
+<BaseLayout title={`${title} — Dirk Knibbe`} description={description} type="article" noindex={draft}>
   <main class="page">
     <article class="post">
       {
