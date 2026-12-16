@@ -50,7 +50,7 @@ export const showDrafts: boolean =
   import.meta.env.DEV || process.env.VERCEL_ENV === 'preview';
 ```
 
-- **Why:** a post marked `draft: true` should never reach dirkdevelops.com by accident. Drafts
+- **Why:** a post marked `draft: true` should not appear on dirkdevelops.com. Drafts
   appear only in `astro dev` and on Vercel preview deployments. This project's Deployment
   Protection is Vercel Authentication on all deployments except custom domains, so a preview
   URL opens only for the account owner (checked in the project settings on 2026-12-16). Every
@@ -58,6 +58,9 @@ export const showDrafts: boolean =
   drafts out.
 - A draft page also gets `<meta name="robots" content="noindex">`, in case a preview link is
   ever shared.
+- **Not secret:** the repo is public, so a draft pushed to any branch can be read on GitHub.
+  Draft mode keeps a post off the live site, not private. Review an unfinished post with
+  `astro dev` or outside the repo, and push it only when its text is fine to be seen.
 - **Caveats:** never promote a preview deployment that contains drafts to production; publish by
   setting `draft: false` and merging, so production builds from `main`. And do not give a
   preview branch a custom domain while drafts exist, because custom domains skip Vercel

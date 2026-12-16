@@ -3,10 +3,11 @@ import { getCollection, type CollectionEntry } from 'astro:content';
 export type Post = CollectionEntry<'blog'>;
 
 /**
- * Drafts are visible only where nobody but the owner can see them:
- * the local dev server and Vercel preview deployments (behind Vercel
- * Authentication). Anything else, including a production build or a
- * build where VERCEL_ENV is missing, leaves drafts out. Fails closed.
+ * Drafts are built only on the local dev server and on Vercel preview
+ * deployments. Anything else, including a production build or a build
+ * where VERCEL_ENV is missing, leaves drafts out. Fails closed.
+ * This keeps drafts off the live site; it does not make them secret,
+ * because the repo is public.
  */
 export const showDrafts: boolean =
   import.meta.env.DEV || process.env.VERCEL_ENV === 'preview';
