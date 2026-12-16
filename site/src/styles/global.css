@@ -557,18 +557,18 @@ section.visible .section-num {
   outline: none;
 }
 
-.post-item:has(a:focus-visible) {
+/* The focus ring sits on the stretched area, so it needs no :has(). */
+.post-item-title a:focus-visible::after {
   outline: 1px solid var(--text-secondary);
   outline-offset: 4px;
 }
 
-.post-item:hover,
-.post-item:has(a:focus-visible) {
+.post-item:hover {
   padding-left: 8px;
 }
 
 .post-item:hover .post-item-title,
-.post-item:has(a:focus-visible) .post-item-title {
+.post-item-title a:focus-visible {
   color: var(--text-primary);
 }
 
@@ -635,6 +635,10 @@ section.visible .section-num {
 
 .post-header .project-tags {
   margin-top: 20px;
+}
+
+.post-header .project-tags span {
+  color: var(--text-secondary);
 }
 
 .post-footer {
@@ -742,7 +746,7 @@ section.visible .section-num {
 }
 
 .prose li::marker {
-  color: var(--text-muted);
+  color: var(--text-secondary);
 }
 
 .prose blockquote {

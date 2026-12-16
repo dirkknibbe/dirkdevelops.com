@@ -58,10 +58,14 @@ export const showDrafts: boolean =
   drafts out.
 - A draft page also gets `<meta name="robots" content="noindex">`, in case a preview link is
   ever shared.
-- **Caveat:** never promote a preview deployment that contains drafts to production. Publish by
-  setting `draft: false` and merging, so production builds from `main`.
+- **Caveats:** never promote a preview deployment that contains drafts to production; publish by
+  setting `draft: false` and merging, so production builds from `main`. And do not give a
+  preview branch a custom domain while drafts exist, because custom domains skip Vercel
+  Authentication here.
 - Draft pages are not just hidden from the list: `getStaticPaths` uses the same filter, so a
-  draft's HTML is never built in production.
+  draft's HTML is never built in production. Images a draft references may still be emitted to
+  `dist/_astro/` under hashed, unlinked names, so keep a draft's images out of the content
+  folder until it is published.
 - Publishing a post is a one-line change: `draft: false`.
 - **Trade-off:** a local `astro build && astro preview` hides drafts, because it is not dev and
   has no `VERCEL_ENV`. Use `astro dev` to see drafts locally, or set `VERCEL_ENV=preview`.
@@ -112,8 +116,9 @@ const canonical = new URL(Astro.url.pathname, Astro.site).href;
 - `og:url` was hard-coded to the home page, so every shared post link would have claimed to be
   the home page. It is now the page's own URL, built from `site: 'https://dirkdevelops.com'`
   in `astro.config.mjs`. Posts set `og:type` to `article`.
-- The pretext and ASCII background scripts stay on every page; both already guard on the
-  elements they look for.
+- The pretext and ASCII background scripts stay on every page. `pretext-scroll` only touches
+  `.section-label` and `.project-card` elements it finds; the ASCII background injects its own
+  `aria-hidden` layer behind the content.
 - DotNav also runs the `.reveal` scroll observer, so `.reveal` only works on the home page. The
   blog pages do not use it, and a comment in the layout says so.
 
@@ -125,16 +130,20 @@ All new CSS uses the existing custom properties (`--bg`, `--surface`, `--accent`
 for emphasis, no new colors. Body text is 17px in a 600px column (680px max width minus
 padding) for comfortable long-form reading.
 
-- **Contrast:** dates and reading time use `--text-secondary` and the back link uses
-  `--accent`. `--text-muted` is only about 1.9:1 on the background, too low for text people
-  need to read.
-- **Long-form edge cases:** images scale to the column, wide tables scroll sideways, long words
+- **Contrast:** dates, reading time, post tags and list numbers use `--text-secondary`, and the
+  back link uses `--accent`. `--text-muted` is only about 1.9:1 on the background, too low for
+  text people need to read. The small "Writing" label above the index title stays muted, as
+  section labels are on the home page, because it is decoration; the title says the same.
+- **Long-form edge cases:** images scale to the column, wide tables scroll sideways (by setting
+  `display: block` on the table, which can weaken table semantics in some older screen reader
+  pairings; a wrapper element via a rehype plugin is the fix if a post ever needs a data table), long words
   and URLs wrap, headings clear the fixed nav when linked to, and Markdown footnotes (which
   render as a `<section>`) are reset so they do not inherit the full-screen home-page section
   layout.
 - **Accessible list:** each post's link sits on its title, and a stretched `::after` makes the
   whole row clickable, so a screen reader hears the title instead of the date, time and
-  summary run together. Keyboard focus gets the same highlight as hover. The `ol` has
+  summary run together. The keyboard focus ring is drawn on that stretched area, so it works
+  without `:has()`. The `ol` has
   `role="list"` because Safari drops list semantics when `list-style` is none.
 - **Narrow phones:** the nav gap tightens to 14px under 480px and 10px under 360px so all
   six links fit on a 320px screen.
