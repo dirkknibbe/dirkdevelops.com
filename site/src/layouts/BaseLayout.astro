@@ -6,9 +6,14 @@ import '../styles/global.css';
 interface Props {
   title: string;
   description: string;
+  /** Open Graph type: the home page is a website, a post is an article. */
+  type?: 'website' | 'article';
 }
 
-const { title, description } = Astro.props;
+const { title, description, type = 'website' } = Astro.props;
+// The one-page scroll sections (and their dot nav) exist only on the home page.
+const isHome = Astro.url.pathname === '/';
+const canonical = new URL(Astro.url.pathname, Astro.site).href;
 ---
 
 <!doctype html>
@@ -19,8 +24,9 @@ const { title, description } = Astro.props;
     <meta name="description" content={description} />
     <meta property="og:title" content={title} />
     <meta property="og:description" content={description} />
-    <meta property="og:type" content="website" />
-    <meta property="og:url" content="https://dirkdevelops.com" />
+    <meta property="og:type" content={type} />
+    <meta property="og:url" content={canonical} />
+    <link rel="canonical" href={canonical} />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -31,8 +37,8 @@ const { title, description } = Astro.props;
     <title>{title}</title>
   </head>
   <body>
-    <Nav />
-    <DotNav />
+    <Nav isHome={isHome} />
+    {isHome && <DotNav />}
     <slot />
     <script>
       import '../scripts/pretext-scroll.ts';

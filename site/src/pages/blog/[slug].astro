@@ -1,0 +1,58 @@
+---
+import { render } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { getPosts, formatDate, readingMinutes, type Post } from '../../lib/posts';
+
+export async function getStaticPaths() {
+  const posts = await getPosts();
+  return posts.map((post) => ({ params: { slug: post.id }, props: { post } }));
+}
+
+interface Props {
+  post: Post;
+}
+
+const { post } = Astro.props;
+const { Content } = await render(post);
+const { title, description, pubDate, updatedDate, draft, tags } = post.data;
+---
+
+<BaseLayout title={`${title} — Dirk Knibbe`} description={description} type="article">
+  <main class="page">
+    <article class="post">
+      {
+        draft && (
+          <p class="draft-banner">Draft. Visible on previews only, not on dirkdevelops.com.</p>
+        )
+      }
+      <a class="back-link" href="/blog/">&larr; Writing</a>
+      <header class="post-header">
+        <div class="post-meta">
+          <time datetime={pubDate.toISOString()}>{formatDate(pubDate)}</time>
+          <span>{readingMinutes(post.body)} min read</span>
+          {updatedDate && <span>Updated {formatDate(updatedDate)}</span>}
+        </div>
+        <h1 class="post-title">{title}</h1>
+        <p class="post-lede">{description}</p>
+        {
+          tags.length > 0 && (
+            <div class="project-tags">
+              {tags.map((tag) => (
+                <span>{tag}</span>
+              ))}
+            </div>
+          )
+        }
+      </header>
+      <div class="prose">
+        <Content />
+      </div>
+      <footer class="post-footer">
+        <a class="contact-link" href="/#contact">
+          <span>Want to talk about this work?</span>
+          <span class="contact-arrow">&rarr;</span>
+        </a>
+      </footer>
+    </article>
+  </main>
+</BaseLayout>

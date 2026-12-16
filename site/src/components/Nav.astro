@@ -1,9 +1,24 @@
+---
+import { getPosts } from '../lib/posts';
+
+interface Props {
+  isHome: boolean;
+}
+
+const { isHome } = Astro.props;
+// On other pages the section anchors live on the home page.
+const base = isHome ? '' : '/';
+// Show the Writing link only once there is something to read.
+const hasPosts = (await getPosts()).length > 0;
+---
+
 <nav class="top-nav">
-  <a href="#hero" class="logo">DK</a>
+  <a href={isHome ? '#hero' : '/'} class="logo">DK</a>
   <div class="nav-links">
-    <a href="#projects">Projects</a>
-    <a href="#experience">Experience</a>
-    <a href="#about">About</a>
-    <a href="#contact">Contact</a>
+    <a href={`${base}#projects`}>Projects</a>
+    <a href={`${base}#experience`}>Experience</a>
+    <a href={`${base}#about`}>About</a>
+    {hasPosts && <a href="/blog/">Writing</a>}
+    <a href={`${base}#contact`}>Contact</a>
   </div>
 </nav>
