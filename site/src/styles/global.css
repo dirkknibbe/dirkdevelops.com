@@ -493,3 +493,249 @@ section.visible .section-num {
   }
 
 }
+
+/* ===== Writing (blog index + posts) ===== */
+.page {
+  position: relative;
+  z-index: 1;
+  max-width: 680px;
+  margin: 0 auto;
+  padding: 140px 40px 120px;
+}
+
+.page-header {
+  margin-bottom: 64px;
+}
+
+.page-title,
+.post-title {
+  font-size: clamp(32px, 5vw, 48px);
+  font-weight: 300;
+  letter-spacing: -1px;
+  line-height: 1.15;
+  margin-bottom: 16px;
+}
+
+.page-title em {
+  font-family: var(--font-serif);
+  font-style: italic;
+  font-weight: 400;
+}
+
+.page-lede,
+.post-lede {
+  font-size: 17px;
+  font-weight: 300;
+  color: var(--text-secondary);
+  max-width: 520px;
+}
+
+.post-empty {
+  color: var(--text-secondary);
+}
+
+.post-list {
+  list-style: none;
+  border-top: 1px solid var(--border);
+}
+
+.post-item {
+  display: block;
+  padding: 28px 0;
+  border-bottom: 1px solid var(--border);
+  transition: padding-left 0.3s var(--ease-out);
+}
+
+.post-item:hover {
+  padding-left: 8px;
+}
+
+.post-item:hover .post-item-title {
+  color: var(--text-primary);
+}
+
+.post-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 1px;
+  color: var(--text-muted);
+  margin-bottom: 10px;
+}
+
+.post-item-title {
+  font-size: 22px;
+  font-weight: 500;
+  letter-spacing: -0.5px;
+  color: var(--accent);
+  margin-bottom: 6px;
+  transition: color 0.3s;
+}
+
+.post-item-desc {
+  font-size: 14px;
+  color: var(--text-secondary);
+}
+
+.draft-badge {
+  color: var(--bg);
+  background: var(--accent);
+  padding: 0 6px;
+  border-radius: 3px;
+}
+
+.draft-banner {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  color: var(--text-primary);
+  border: 1px dashed var(--text-muted);
+  border-radius: 6px;
+  padding: 10px 14px;
+  margin-bottom: 32px;
+}
+
+.back-link {
+  display: inline-block;
+  font-size: 12px;
+  letter-spacing: 1px;
+  color: var(--text-muted);
+  margin-bottom: 40px;
+  transition: color 0.3s;
+}
+
+.back-link:hover {
+  color: var(--text-secondary);
+}
+
+.post-header {
+  margin-bottom: 56px;
+  padding-bottom: 32px;
+  border-bottom: 1px solid var(--border);
+}
+
+.post-header .project-tags {
+  margin-top: 20px;
+}
+
+.post-footer {
+  margin-top: 72px;
+}
+
+/* Long-form body text */
+.prose {
+  font-size: 17px;
+  line-height: 1.8;
+  font-weight: 300;
+  color: var(--accent);
+}
+
+.prose > * + * {
+  margin-top: 1.4em;
+}
+
+.prose h2 {
+  font-size: 24px;
+  font-weight: 500;
+  color: var(--text-primary);
+  margin-top: 2.4em;
+}
+
+.prose h3 {
+  font-size: 19px;
+  font-weight: 500;
+  color: var(--text-primary);
+  margin-top: 2em;
+}
+
+.prose strong {
+  font-weight: 500;
+  color: var(--text-primary);
+}
+
+.prose em {
+  font-family: var(--font-serif);
+  font-style: italic;
+  color: var(--text-primary);
+}
+
+.prose a {
+  color: var(--text-primary);
+  text-decoration: underline;
+  text-decoration-color: var(--text-muted);
+  text-underline-offset: 3px;
+  transition: text-decoration-color 0.3s;
+}
+
+.prose a:hover {
+  text-decoration-color: var(--text-primary);
+}
+
+.prose ul,
+.prose ol {
+  padding-left: 1.3em;
+}
+
+.prose li + li {
+  margin-top: 0.5em;
+}
+
+.prose li::marker {
+  color: var(--text-muted);
+}
+
+.prose blockquote {
+  border-left: 1px solid var(--text-muted);
+  padding-left: 20px;
+  color: var(--text-secondary);
+}
+
+.prose code {
+  font-family: var(--font-mono);
+  font-size: 0.85em;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  padding: 1px 5px;
+}
+
+.prose pre {
+  font-size: 13px;
+  line-height: 1.6;
+  background: var(--surface) !important;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 20px;
+  overflow-x: auto;
+}
+
+.prose pre code {
+  background: none;
+  border: 0;
+  padding: 0;
+  font-size: inherit;
+}
+
+.prose hr {
+  border: 0;
+  height: 1px;
+  background: var(--border);
+  margin: 3em 0;
+}
+
+@media (max-width: 768px) {
+  .page {
+    padding: 110px 20px 80px;
+  }
+
+  .prose {
+    font-size: 16px;
+  }
+}
+
+@media (max-width: 480px) {
+  .nav-links {
+    gap: 14px;
+  }
+}

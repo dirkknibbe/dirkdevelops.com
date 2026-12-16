@@ -1,0 +1,43 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { getPosts, formatDate, readingMinutes } from '../../lib/posts';
+
+const posts = await getPosts();
+---
+
+<BaseLayout
+  title="Writing — Dirk Knibbe"
+  description="Notes from building software with AI agents: what I built, what broke, and how I verify the work."
+>
+  <main class="page">
+    <header class="page-header">
+      <p class="section-label">Writing</p>
+      <h1 class="page-title">Notes on <em>agentic engineering</em></h1>
+      <p class="page-lede">
+        What I build with AI agents, what breaks, and how I check the work before I trust it.
+      </p>
+    </header>
+
+    {
+      posts.length === 0 ? (
+        <p class="post-empty">The first post is on its way.</p>
+      ) : (
+        <ol class="post-list">
+          {posts.map((post) => (
+            <li>
+              <a class="post-item" href={`/blog/${post.id}/`}>
+                <div class="post-meta">
+                  <time datetime={post.data.pubDate.toISOString()}>{formatDate(post.data.pubDate)}</time>
+                  <span>{readingMinutes(post.body)} min read</span>
+                  {post.data.draft && <span class="draft-badge">Draft</span>}
+                </div>
+                <h2 class="post-item-title">{post.data.title}</h2>
+                <p class="post-item-desc">{post.data.description}</p>
+              </a>
+            </li>
+          ))}
+        </ol>
+      )
+    }
+  </main>
+</BaseLayout>
